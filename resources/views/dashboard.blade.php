@@ -35,7 +35,8 @@
                         <canvas id="evolution-chart"
                                 data-chart='@json($evolution)'
                                 data-income-label="{{ __('Income') }}"
-                                data-expense-label="{{ __('Expenses') }}"></canvas>
+                                data-expense-label="{{ __('Expenses') }}"
+                                data-locale="{{ str_replace('_', '-', app()->getLocale()) }}"></canvas>
                     </div>
                 </div>
 
@@ -46,7 +47,7 @@
                         @forelse ($byCategory as $row)
                             <li>
                                 <div class="flex justify-between">
-                                    <span>{{ $row['name'] }}</span>
+                                    <span>{{ __($row['name']) }}</span>
                                     <span class="text-gray-600">{{ Number::currency($row['total'], 'BRL') }}</span>
                                 </div>
                                 <div class="mt-1 h-2 rounded bg-gray-100">
@@ -68,7 +69,7 @@
                 <ul class="divide-y text-sm">
                     @forelse ($recent as $transaction)
                         <li class="py-3 flex justify-between">
-                            <span>{{ $transaction->description ?: $transaction->category->name }}
+                            <span>{{ __($transaction->description ?: $transaction->category->name) }}
                                 <span class="text-gray-400">· {{ $transaction->date->format('d/m/Y') }}</span>
                             </span>
                             <span class="font-medium {{ $transaction->type === App\Enums\TransactionType::Income ? 'text-green-600' : 'text-red-600' }}">

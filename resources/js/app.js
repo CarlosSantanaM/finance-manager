@@ -21,6 +21,6 @@ if (canvas) {
                 { label: canvas.dataset.expenseLabel, data: expense, backgroundColor: '#dc2626' },
             ],
         },
-        options: { responsive: true, maintainAspectRatio: false },
+        options: { responsive: true, maintainAspectRatio: false, locale: canvas.dataset.locale },
     });
 }

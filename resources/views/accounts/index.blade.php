@@ -19,7 +19,7 @@
             <tbody class="divide-y">
                 @forelse ($accounts as $account)
                     <tr>
-                        <td class="py-3">{{ $account->name }}</td>
+                        <td class="py-3">{{ __($account->name) }}</td>
                         <td class="py-3 text-right">{{ Number::currency($account->initial_balance, 'BRL') }}</td>
                         <td class="py-3 text-right font-medium {{ $account->balance < 0 ? 'text-red-600' : 'text-gray-900' }}">
                             {{ Number::currency($account->balance, 'BRL') }}

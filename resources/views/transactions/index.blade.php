@@ -35,7 +35,7 @@
                 <select id="account_id" name="account_id" class="{{ $selectClass }}">
                     <option value="">{{ __('All') }}</option>
                     @foreach ($accounts as $account)
-                        <option value="{{ $account->id }}" @selected((string) ($filters['account_id'] ?? '') === (string) $account->id)>{{ $account->name }}</option>
+                        <option value="{{ $account->id }}" @selected((string) ($filters['account_id'] ?? '') === (string) $account->id)>{{ __($account->name) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -44,7 +44,7 @@
                 <select id="category_id" name="category_id" class="{{ $selectClass }}">
                     <option value="">{{ __('All') }}</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected((string) ($filters['category_id'] ?? '') === (string) $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" @selected((string) ($filters['category_id'] ?? '') === (string) $category->id)>{{ __($category->name) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -69,9 +69,9 @@
                 @forelse ($transactions as $transaction)
                     <tr>
                         <td class="py-3 whitespace-nowrap">{{ $transaction->date->format('d/m/Y') }}</td>
-                        <td class="py-3">{{ $transaction->description ?: '—' }}</td>
-                        <td class="py-3">{{ $transaction->category->name }}</td>
-                        <td class="py-3">{{ $transaction->account->name }}</td>
+                        <td class="py-3">{{ $transaction->description ? __($transaction->description) : '—' }}</td>
+                        <td class="py-3">{{ __($transaction->category->name) }}</td>
+                        <td class="py-3">{{ __($transaction->account->name) }}</td>
                         <td class="py-3 text-right whitespace-nowrap font-medium {{ $transaction->type === App\Enums\TransactionType::Income ? 'text-green-600' : 'text-red-600' }}">
                             {{ $transaction->type === App\Enums\TransactionType::Income ? '+' : '−' }}
                             {{ Number::currency($transaction->amount, 'BRL') }}

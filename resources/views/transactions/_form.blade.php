@@ -2,7 +2,7 @@
     $transaction ??= null;
     $selectedType = old('type', $transaction?->type?->value ?? 'expense');
     $selectedCategory = old('category_id', $transaction?->category_id);
-    $categoryOptions = $categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'type' => $c->type->value])->values();
+    $categoryOptions = $categories->map(fn ($c) => ['id' => $c->id, 'name' => __($c->name), 'type' => $c->type->value])->values();
     $selectClass = 'mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
 @endphp
 
@@ -23,7 +23,7 @@
         <select id="account_id" name="account_id" class="{{ $selectClass }}" required>
             <option value="">{{ __('Select an account') }}</option>
             @foreach ($accounts as $account)
-                <option value="{{ $account->id }}" @selected((string) old('account_id', $transaction?->account_id) === (string) $account->id)>{{ $account->name }}</option>
+                <option value="{{ $account->id }}" @selected((string) old('account_id', $transaction?->account_id) === (string) $account->id)>{{ __($account->name) }}</option>
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('account_id')" class="mt-2" />
@@ -55,7 +55,7 @@
 
     <div>
         <x-input-label for="description" :value="__('Description')" />
-        <x-text-input id="description" name="description" type="text" class="mt-1 block w-full" :value="old('description', $transaction?->description)" />
+        <x-text-input id="description" name="description" type="text" class="mt-1 block w-full" :value="old('description', $transaction?->description ? __($transaction->description) : null)" />
         <x-input-error :messages="$errors->get('description')" class="mt-2" />
     </div>
 

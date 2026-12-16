@@ -14,7 +14,7 @@
                     <ul class="divide-y text-sm">
                         @forelse ($categories->get($type->value, collect()) as $category)
                             <li class="py-3 flex items-center justify-between">
-                                <span>{{ $category->name }}
+                                <span>{{ __($category->name) }}
                                     <span class="text-gray-400">({{ $category->transactions_count }})</span>
                                 </span>
                                 <span class="whitespace-nowrap">

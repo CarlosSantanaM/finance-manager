@@ -33,3 +33,5 @@ if (! config('app.demo')) {
 }
 
 require __DIR__.'/auth.php';
+
+Route::fallback(fn () => abort(404));

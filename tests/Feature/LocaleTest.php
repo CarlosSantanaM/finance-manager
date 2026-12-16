@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 
@@ -48,17 +51,18 @@ it('translates validation messages', function () {
 it('has a Portuguese translation for every string used by the app', function () {
     $translations = json_decode(file_get_contents(lang_path('pt_BR.json')), true);
 
-    $paths = array_merge(
-        glob(app_path('{Enums,Services,Http/Controllers,Http/Requests}/*.php'), GLOB_BRACE),
-        glob(resource_path('views/{accounts,categories,transactions}/*.blade.php'), GLOB_BRACE),
-        [resource_path('views/dashboard.blade.php'), resource_path('views/welcome.blade.php'), resource_path('views/layouts/navigation.blade.php')],
-    );
+    $files = collect([app_path(), resource_path('views')])
+        ->flatMap(fn (string $dir) => new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)))
+        ->filter(fn (SplFileInfo $file) => str_ends_with($file->getFilename(), '.php'));
 
     $keys = [];
-    foreach ($paths as $path) {
-        preg_match_all("/__\('((?:[^'\\\\]|\\\\.)*)'\)/", file_get_contents($path), $matches);
-        foreach ($matches[1] as $key) {
-            $keys[] = stripslashes($key);
+    foreach ($files as $file) {
+        preg_match_all('/__\((?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)")\)/', file_get_contents($file->getPathname()), $matches);
+
+        foreach (array_merge($matches[1], $matches[2]) as $key) {
+            if ($key !== '' && ! preg_match('/^[a-z_]+\.[a-z_.]+$/', $key)) {
+                $keys[] = stripslashes($key);
+            }
         }
     }
 
@@ -67,7 +71,38 @@ it('has a Portuguese translation for every string used by the app', function () 
         array_push($keys, $category, ...$descriptions);
     }
 
-    $missing = array_values(array_diff(array_unique($keys), array_keys($translations)));
+    expect(array_values(array_diff(array_unique($keys), array_keys($translations))))->toBe([]);
+});
 
-    expect($missing)->toBe([]);
+it('translates seeded names when they are displayed', function () {
+    config(['app.name' => 'Finance Manager']);
+
+    $user = User::factory()->create();
+    $account = Account::factory()->for($user)->create(['name' => 'Checking']);
+    $category = Category::factory()->for($user)->expense()->create(['name' => 'Groceries']);
+    Transaction::factory()->for($user)->create([
+        'account_id' => $account->id, 'category_id' => $category->id, 'description' => 'Supermarket',
+    ]);
+
+    $this->actingAs($user)->withSession(['locale' => 'pt_BR'])->get(route('transactions.index'))
+        ->assertSee('Conta corrente')->assertSee('Mercado')->assertSee('Supermercado')
+        ->assertDontSee('Supermarket');
+
+    $this->actingAs($user)->withSession(['locale' => 'pt_BR'])->get(route('transactions.index', ['page' => 1]))
+        ->assertSee('Gerenciador Financeiro');
+});
+
+it('shows error pages in the chosen language', function () {
+    $this->withSession(['locale' => 'pt_BR'])
+        ->get('/does-not-exist')
+        ->assertNotFound()
+        ->assertSee('Página não encontrada');
+});
+
+it('paginates in Portuguese', function () {
+    $user = User::factory()->create();
+    Transaction::factory()->for($user)->count(16)->create();
+
+    $this->actingAs($user)->withSession(['locale' => 'pt_BR'])->get(route('transactions.index'))
+        ->assertSee('Mostrando')->assertSee('resultados')->assertDontSee('Showing');
 });

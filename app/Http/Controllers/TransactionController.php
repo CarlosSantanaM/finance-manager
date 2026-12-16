@@ -75,14 +75,14 @@ class TransactionController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Date', 'Type', 'Account', 'Category', 'Description', 'Amount']);
+            fputcsv($out, [__('Date'), __('Type'), __('Account'), __('Category'), __('Description'), __('Amount')]);
 
             $query->lazy()->each(fn (Transaction $t) => fputcsv($out, [
                 $t->date->toDateString(),
                 $t->type->value,
-                $t->account->name,
-                $t->category->name,
-                $t->description,
+                __($t->account->name),
+                __($t->category->name),
+                $t->description ? __($t->description) : '',
                 $t->amount,
             ]));
 

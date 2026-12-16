@@ -89,7 +89,7 @@ class DatabaseSeeder extends Seeder
             'type' => $type,
             'description' => $description,
             'amount' => $amount,
-            'date' => $date,
+            'date' => $date->isFuture() ? now() : $date,
         ]);
     }
 }
