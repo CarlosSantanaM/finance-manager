@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - database/factories
+        - database/seeders
+        - routes
+    level: 5
+    ignoreErrors:
+        # User does not implement MustVerifyEmail on purpose, so the demo needs no mail setup.
+        -
+            identifier: argument.type
+            path: app/Http/Controllers/Auth/VerifyEmailController.php
