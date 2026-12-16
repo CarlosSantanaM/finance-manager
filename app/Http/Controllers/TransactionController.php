@@ -41,7 +41,7 @@ class TransactionController extends Controller
     {
         $request->user()->transactions()->create($request->validated());
 
-        return redirect()->route('transactions.index')->with('status', 'Transaction created.');
+        return redirect()->route('transactions.index')->with('status', __('Transaction created.'));
     }
 
     public function edit(Request $request, Transaction $transaction): View
@@ -57,7 +57,7 @@ class TransactionController extends Controller
 
         $transaction->update($request->validated());
 
-        return redirect()->route('transactions.index')->with('status', 'Transaction updated.');
+        return redirect()->route('transactions.index')->with('status', __('Transaction updated.'));
     }
 
     public function destroy(Transaction $transaction): RedirectResponse
@@ -66,7 +66,7 @@ class TransactionController extends Controller
 
         $transaction->delete();
 
-        return redirect()->route('transactions.index')->with('status', 'Transaction deleted.');
+        return redirect()->route('transactions.index')->with('status', __('Transaction deleted.'));
     }
 
     public function export(Request $request): StreamedResponse
@@ -75,14 +75,14 @@ class TransactionController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Date', 'Type', 'Account', 'Category', 'Description', 'Amount']);
+            fputcsv($out, [__('Date'), __('Type'), __('Account'), __('Category'), __('Description'), __('Amount')]);
 
             $query->lazy()->each(fn (Transaction $t) => fputcsv($out, [
                 $t->date->toDateString(),
                 $t->type->value,
-                $t->account->name,
-                $t->category->name,
-                $t->description,
+                __($t->account->name),
+                __($t->category->name),
+                $t->description ? __($t->description) : '',
                 $t->amount,
             ]));
 

@@ -85,7 +85,7 @@ class DashboardSummary
             $key = $start->addMonths($i)->format('Y-m');
             $group = $rows->get($key, collect());
 
-            $labels[] = $start->addMonths($i)->format('M/y');
+            $labels[] = $start->addMonths($i)->translatedFormat('M/y');
             $income[] = round((float) $group->where('type', TransactionType::Income)->sum('amount'), 2);
             $expense[] = round((float) $group->where('type', TransactionType::Expense)->sum('amount'), 2);
         }

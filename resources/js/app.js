@@ -17,10 +17,10 @@ if (canvas) {
         data: {
             labels,
             datasets: [
-                { label: 'Income', data: income, backgroundColor: '#16a34a' },
-                { label: 'Expenses', data: expense, backgroundColor: '#dc2626' },
+                { label: canvas.dataset.incomeLabel, data: income, backgroundColor: '#16a34a' },
+                { label: canvas.dataset.expenseLabel, data: expense, backgroundColor: '#dc2626' },
             ],
         },
-        options: { responsive: true, maintainAspectRatio: false },
+        options: { responsive: true, maintainAspectRatio: false, locale: canvas.dataset.locale },
     });
 }

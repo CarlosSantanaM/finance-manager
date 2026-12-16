@@ -1,4 +1,4 @@
-﻿# Finance Manager
+# Finance Manager
 
 [![CI](https://github.com/CarlosSantanaM/finance-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosSantanaM/finance-manager/actions/workflows/ci.yml)
 
@@ -8,12 +8,14 @@ I built it to practice structuring a Laravel application beyond the basics: owne
 
 ## Features
 
-- Accounts with a live balance (initial balance + income âˆ’ expenses)
+- Accounts with a live balance (initial balance + income − expenses)
 - Income and expense categories, unique per user and type
 - Transactions with pagination and filters by period, type, account and category
 - CSV export that respects the active filters
 - Dashboard with monthly totals, a six-month chart and expenses by category
-- Registration, login, password reset and profile management
+- English and Portuguese interface, switchable from the header (also formats money and dates accordingly)
+- Demo mode: the app opens straight into a seeded account, with no sign-up or login
+- Registration, login, password reset and profile management (when demo mode is off)
 - Every user only ever sees their own data
 
 ## Stack
@@ -71,13 +73,15 @@ npm run build
 php artisan serve
 ```
 
-The seeder creates a demo user with six months of sample data:
+There is no login step. `.env.example` ships with `APP_DEMO=true`, which signs you in automatically as the seeded demo user, with six months of sample data. Set `APP_DEMO=false` to get the regular registration and login screens (`demo@example.com` / `password` still works).
 
-| Email | Password |
-| --- | --- |
-| `demo@example.com` | `password` |
+The sample data is created in the language set by `APP_LOCALE`. To seed it in Portuguese:
 
-For development with hot reload, run `composer run dev`.
+```bash
+APP_LOCALE=pt_BR php artisan migrate:fresh --seed
+```
+
+The interface language can be switched at any time from the header. For development with hot reload, run `composer run dev`.
 
 ## Quality checks
 
@@ -95,6 +99,8 @@ The same three steps run on every push and pull request.
 - **The category decides the transaction type.** A transaction's type must match its category's type, so an expense can never be filed under an income category.
 - **Money is stored as `decimal(12, 2)`**, never as a float, and balances are computed in the database with `withSum` so listing accounts stays at a fixed number of queries.
 - **Transactions use soft deletes.** Deleted entries drop out of balances and reports but are not lost. Categories with transactions cannot be deleted.
+- **Demo mode is a flag, not a fork.** A small middleware signs the demo user in when `APP_DEMO` is on, so reviewers can run the project without creating an account. Everything underneath (policies, per-user scoping) is the same code path as a normal login, and the profile routes are disabled while the flag is on.
+- **Translations are plain Laravel.** UI strings go through `__()` with a `pt_BR.json` file, validation messages and field names have their own Portuguese file, and a test fails if a string used by the app has no translation.
 - **Report queries live in a service.** `DashboardSummary` holds the aggregation logic, which keeps the controller thin and lets the numbers be tested without HTTP.
 
 ## Project layout

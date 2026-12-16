@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Categories</h2>
-            <a href="{{ route('categories.create') }}" class="text-sm font-medium text-indigo-600 hover:underline">New category</a>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Categories') }}</h2>
+            <a href="{{ route('categories.create') }}" class="text-sm font-medium text-indigo-600 hover:underline">{{ __('New category') }}</a>
         </div>
     </x-slot>
 
@@ -14,21 +14,21 @@
                     <ul class="divide-y text-sm">
                         @forelse ($categories->get($type->value, collect()) as $category)
                             <li class="py-3 flex items-center justify-between">
-                                <span>{{ $category->name }}
+                                <span>{{ __($category->name) }}
                                     <span class="text-gray-400">({{ $category->transactions_count }})</span>
                                 </span>
                                 <span class="whitespace-nowrap">
-                                    <a href="{{ route('categories.edit', $category) }}" class="text-indigo-600 hover:underline">Edit</a>
+                                    <a href="{{ route('categories.edit', $category) }}" class="text-indigo-600 hover:underline">{{ __('Edit') }}</a>
                                     <form method="POST" action="{{ route('categories.destroy', $category) }}" class="inline"
-                                          onsubmit="return confirm('Delete this category?')">
+                                          onsubmit="return confirm(@js(__('Delete this category?')))">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="ml-3 text-red-600 hover:underline">Delete</button>
+                                        <button class="ml-3 text-red-600 hover:underline">{{ __('Delete') }}</button>
                                     </form>
                                 </span>
                             </li>
                         @empty
-                            <li class="py-3 text-gray-500">Nothing here yet.</li>
+                            <li class="py-3 text-gray-500">{{ __('Nothing here yet.') }}</li>
                         @endforelse
                     </ul>
                 </div>

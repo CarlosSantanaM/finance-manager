@@ -32,7 +32,7 @@ class CategoryController extends Controller
     {
         $request->user()->categories()->create($request->validated());
 
-        return redirect()->route('categories.index')->with('status', 'Category created.');
+        return redirect()->route('categories.index')->with('status', __('Category created.'));
     }
 
     public function edit(Category $category): View
@@ -48,7 +48,7 @@ class CategoryController extends Controller
 
         $category->update($request->validated());
 
-        return redirect()->route('categories.index')->with('status', 'Category updated.');
+        return redirect()->route('categories.index')->with('status', __('Category updated.'));
     }
 
     public function destroy(Category $category): RedirectResponse
@@ -56,11 +56,11 @@ class CategoryController extends Controller
         Gate::authorize('delete', $category);
 
         if ($category->transactions()->withTrashed()->exists()) {
-            return back()->withErrors(['category' => 'This category is used by transactions and cannot be deleted.']);
+            return back()->withErrors(['category' => __('This category is used by transactions and cannot be deleted.')]);
         }
 
         $category->delete();
 
-        return redirect()->route('categories.index')->with('status', 'Category deleted.');
+        return redirect()->route('categories.index')->with('status', __('Category deleted.'));
     }
 }
