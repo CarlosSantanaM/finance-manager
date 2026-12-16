@@ -1,59 +1,115 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+﻿# Finance Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![CI](https://github.com/CarlosSantanaM/finance-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosSantanaM/finance-manager/actions/workflows/ci.yml)
 
-## About Laravel
+A personal finance app built with Laravel. You register your accounts, categorise income and expenses, and the dashboard shows the balance, the month's totals and where the money went.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+I built it to practice structuring a Laravel application beyond the basics: ownership rules enforced in more than one layer, a tested domain, and a pipeline that fails when style, types or tests slip.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Accounts with a live balance (initial balance + income âˆ’ expenses)
+- Income and expense categories, unique per user and type
+- Transactions with pagination and filters by period, type, account and category
+- CSV export that respects the active filters
+- Dashboard with monthly totals, a six-month chart and expenses by category
+- Registration, login, password reset and profile management
+- Every user only ever sees their own data
 
-## Learning Laravel
+## Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP 8.4, Laravel 12
+- Blade, Alpine.js, Tailwind CSS 3, Chart.js, Vite
+- SQLite by default (any database supported by Laravel works)
+- Pest for tests, Laravel Pint for style, Larastan for static analysis
+- GitHub Actions for CI
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Data model
 
-## Laravel Sponsors
+```mermaid
+erDiagram
+    USER ||--o{ ACCOUNT : owns
+    USER ||--o{ CATEGORY : owns
+    USER ||--o{ TRANSACTION : owns
+    ACCOUNT ||--o{ TRANSACTION : holds
+    CATEGORY ||--o{ TRANSACTION : classifies
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+    ACCOUNT {
+        string name
+        decimal initial_balance
+    }
+    CATEGORY {
+        string name
+        enum type "income | expense"
+    }
+    TRANSACTION {
+        enum type "income | expense"
+        decimal amount
+        date date
+        string description
+        datetime deleted_at
+    }
+```
 
-### Premium Partners
+## Getting started
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Requirements: PHP 8.2+, Composer, Node 20.19+.
 
-## Contributing
+```bash
+git clone https://github.com/CarlosSantanaM/finance-manager.git
+cd finance-manager
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+composer install
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+touch database/database.sqlite
+php artisan migrate --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+npm install
+npm run build
+php artisan serve
+```
 
-## Security Vulnerabilities
+The seeder creates a demo user with six months of sample data:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Email | Password |
+| --- | --- |
+| `demo@example.com` | `password` |
+
+For development with hot reload, run `composer run dev`.
+
+## Quality checks
+
+```bash
+composer test      # Pest
+composer lint      # Pint (check only)
+composer analyse   # Larastan
+```
+
+The same three steps run on every push and pull request.
+
+## Design decisions
+
+- **Ownership is enforced twice.** Policies block access to records that belong to someone else, and the form requests validate that the account and category sent with a transaction belong to the authenticated user. A forged id fails validation instead of reaching the database.
+- **The category decides the transaction type.** A transaction's type must match its category's type, so an expense can never be filed under an income category.
+- **Money is stored as `decimal(12, 2)`**, never as a float, and balances are computed in the database with `withSum` so listing accounts stays at a fixed number of queries.
+- **Transactions use soft deletes.** Deleted entries drop out of balances and reports but are not lost. Categories with transactions cannot be deleted.
+- **Report queries live in a service.** `DashboardSummary` holds the aggregation logic, which keeps the controller thin and lets the numbers be tested without HTTP.
+
+## Project layout
+
+```
+app/
+  Enums/              TransactionType
+  Http/Controllers/   Accounts, categories, transactions, dashboard
+  Http/Requests/      Validation, including ownership rules
+  Models/             Eloquent models with typed relations and scopes
+  Policies/           One policy per owned model
+  Services/           DashboardSummary
+tests/Feature/        CRUD flows, policies, filters, export, dashboard, models
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+[MIT](LICENSE)
