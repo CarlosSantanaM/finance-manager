@@ -6,28 +6,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->foreignId('account_id')->constrained()->onDelete('cascade');
-            $table->foreignId('category_id')->constrained()->onDelete('cascade');
-            $table->string('tipo');
-            $table->string('descricao')->nullable();
-            $table->decimal('valor', 10, 2)->default(0);
-            $table->date('data');
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('category_id')->constrained()->restrictOnDelete();
+            $table->string('type', 10);
+            $table->string('description')->nullable();
+            $table->decimal('amount', 12, 2);
+            $table->date('date');
             $table->timestamps();
-            $table->index(['user_id', 'data']);
+            $table->softDeletes();
+
+            $table->index(['user_id', 'date']);
+            $table->index(['account_id', 'date']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('transactions');

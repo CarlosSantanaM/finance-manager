@@ -2,37 +2,58 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaction extends Model
 {
+    use HasFactory, SoftDeletes;
+
     protected $fillable = [
         'user_id',
         'account_id',
         'category_id',
-        'tipo',
-        'descricao',
-        'valor',
-        'data',
+        'type',
+        'description',
+        'amount',
+        'date',
     ];
 
-    protected $casts = [
-        'data' => 'date',
-        'valor' => 'decimal:2',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'type' => TransactionType::class,
+            'amount' => 'decimal:2',
+            'date' => 'date',
+        ];
+    }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function account()
+    public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
     }
 
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function scopeOfType(Builder $query, TransactionType $type): Builder
+    {
+        return $query->where('type', $type->value);
+    }
+
+    public function scopeBetween(Builder $query, string $from, string $to): Builder
+    {
+        return $query->whereBetween('date', [$from, $to]);
     }
 }
