@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TransactionType;
 use App\Models\Account;
+use App\Models\Transaction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -38,6 +39,7 @@ class DashboardSummary
         return round($initial + (float) ($net['income'] ?? 0) - (float) ($net['expense'] ?? 0), 2);
     }
 
+    /** @return array{income: float, expense: float, net: float} */
     public function totals(): array
     {
         $rows = $this->user->transactions()
@@ -52,6 +54,7 @@ class DashboardSummary
         return ['income' => $income, 'expense' => $expense, 'net' => round($income - $expense, 2)];
     }
 
+    /** @return Collection<int, array{name: string, total: float}> */
     public function expensesByCategory(): Collection
     {
         return $this->user->transactions()
@@ -61,10 +64,12 @@ class DashboardSummary
             ->selectRaw('categories.name as name, sum(transactions.amount) as total')
             ->groupBy('categories.name')
             ->orderByDesc('total')
+            ->toBase()
             ->get()
-            ->map(fn ($row) => ['name' => $row->name, 'total' => round((float) $row->total, 2)]);
+            ->map(fn (object $row) => ['name' => (string) $row->name, 'total' => round((float) $row->total, 2)]);
     }
 
+    /** @return array{labels: list<string>, income: list<float>, expense: list<float>} */
     public function monthlyEvolution(int $months = 6): array
     {
         $start = $this->month->subMonths($months - 1);
@@ -88,6 +93,7 @@ class DashboardSummary
         return compact('labels', 'income', 'expense');
     }
 
+    /** @return Collection<int, Transaction> */
     public function recent(int $limit = 5): Collection
     {
         return $this->user->transactions()

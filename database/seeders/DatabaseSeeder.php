@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -58,7 +59,7 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 
-    private function transaction(User $user, Account $account, Category $category, TransactionType $type, string $description, float $amount, $date): Transaction
+    private function transaction(User $user, Account $account, Category $category, TransactionType $type, string $description, float $amount, CarbonInterface $date): Transaction
     {
         return Transaction::create([
             'user_id' => $user->id,

@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read float $balance
+ */
 class Account extends Model
 {
     use HasFactory;
@@ -26,16 +29,22 @@ class Account extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Transaction, $this> */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    /**
+     * @param  Builder<Account>  $query
+     * @return Builder<Account>
+     */
     public function scopeWithBalance(Builder $query): Builder
     {
         return $query

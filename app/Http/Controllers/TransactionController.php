@@ -90,6 +90,7 @@ class TransactionController extends Controller
         }, 'transactions-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
     }
 
+    /** @return array<string, mixed> */
     private function filters(Request $request): array
     {
         $userId = $request->user()->id;
@@ -103,6 +104,10 @@ class TransactionController extends Controller
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Transaction>
+     */
     private function filteredQuery(Request $request, array $filters): Builder
     {
         return Transaction::query()
@@ -112,6 +117,7 @@ class TransactionController extends Controller
             ->latest('id');
     }
 
+    /** @return array<string, mixed> */
     private function formData(Request $request): array
     {
         return [
