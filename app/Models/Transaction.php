@@ -56,4 +56,14 @@ class Transaction extends Model
     {
         return $query->whereBetween('date', [$from, $to]);
     }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('date', '<=', $to))
+            ->when($filters['account_id'] ?? null, fn ($q, $id) => $q->where('account_id', $id))
+            ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
+            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type));
+    }
 }
