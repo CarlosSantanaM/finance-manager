@@ -27,7 +27,7 @@ class AccountController extends Controller
     {
         $request->user()->accounts()->create($request->validated());
 
-        return redirect()->route('accounts.index')->with('status', 'Account created.');
+        return redirect()->route('accounts.index')->with('status', __('Account created.'));
     }
 
     public function edit(Account $account): View
@@ -43,7 +43,7 @@ class AccountController extends Controller
 
         $account->update($request->validated());
 
-        return redirect()->route('accounts.index')->with('status', 'Account updated.');
+        return redirect()->route('accounts.index')->with('status', __('Account updated.'));
     }
 
     public function destroy(Account $account): RedirectResponse
@@ -52,6 +52,6 @@ class AccountController extends Controller
 
         $account->delete();
 
-        return redirect()->route('accounts.index')->with('status', 'Account deleted.');
+        return redirect()->route('accounts.index')->with('status', __('Account deleted.'));
     }
 }

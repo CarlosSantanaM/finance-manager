@@ -41,7 +41,7 @@ class TransactionRequest extends FormRequest
                 $category = Category::find($this->input('category_id'));
 
                 if ($category->type->value !== $this->input('type')) {
-                    $validator->errors()->add('category_id', 'The category does not match the transaction type.');
+                    $validator->errors()->add('category_id', __('The category does not match the transaction type.'));
                 }
             },
         ];
